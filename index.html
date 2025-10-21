@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Luyện tập quá khứ đơn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.5s;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/"
+  }
+}
+</script>
+</head>
+<body class="bg-gradient-to-br from-pink-100 to-purple-300">
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback, useRef } = React;
+
+        const GameState = {
+            Start: 0,
+            TopicSelection: 1,
+            Playing: 2,
+            Congrats: 3,
+            ReviewErrors: 4,
+        };
+
+        const simplePastSentences = [
+            { vi: 'go', en: 'went', meaning: 'đi' },
+            { vi: 'do', en: 'did', meaning: 'làm' },
+            { vi: 'have', en: 'had', meaning: 'có' },
+            { vi: 'eat', en: 'ate', meaning: 'ăn' },
+            { vi: 'drink', en: 'drank', meaning: 'uống' },
+            { vi: 'see', en: 'saw', meaning: 'nhìn, thấy' },
+            { vi: 'read', en: 'read', meaning: 'đọc' },
+            { vi: 'write', en: 'wrote', meaning: 'viết' },
+            { vi: 'make', en: 'made', meaning: 'làm, tạo ra' },
+            { vi: 'take', en: 'took', meaning: 'lấy, cầm' },
+            { vi: 'get', en: 'got', meaning: 'lấy, có được' },
+            { vi: 'come', en: 'came', meaning: 'đến' },
+            { vi: 'run', en: 'ran', meaning: 'chạy' },
+            { vi: 'swim', en: 'swam', meaning: 'bơi' },
+            { vi: 'sing', en: 'sang', meaning: 'hát' },
+            { vi: 'sleep', en: 'slept', meaning: 'ngủ' },
+            { vi: 'buy', en: 'bought', meaning: 'mua' },
+            { vi: 'bring', en: 'brought', meaning: 'mang đến' },
+            { vi: 'think', en: 'thought', meaning: 'nghĩ' },
+            { vi: 'teach', en: 'taught', meaning: 'dạy' },
+            { vi: 'learn', en: ['learned', 'learnt'], meaning: 'học' },
+            { vi: 'study', en: 'studied', meaning: 'học, nghiên cứu' },
+            { vi: 'watch', en: 'watched', meaning: 'xem' },
+            { vi: 'play', en: 'played', meaning: 'chơi' },
+            { vi: 'clean', en: 'cleaned', meaning: 'dọn dẹp' },
+            { vi: 'cook', en: 'cooked', meaning: 'nấu ăn' },
+            { vi: 'walk', en: 'walked', meaning: 'đi bộ' },
+            { vi: 'talk', en: 'talked', meaning: 'nói chuyện' },
+            { vi: 'listen', en: 'listened', meaning: 'nghe' },
+            { vi: 'dance', en: 'danced', meaning: 'nhảy, múa' },
+            { vi: 'help', en: 'helped', meaning: 'giúp đỡ' },
+            { vi: 'open', en: 'opened', meaning: 'mở' },
+            { vi: 'close', en: 'closed', meaning: 'đóng' },
+            { vi: 'rain', en: 'rained', meaning: 'mưa' },
+            { vi: 'visit', en: 'visited', meaning: 'thăm' },
+            { vi: 'wash', en: 'washed', meaning: 'rửa, giặt' },
+            { vi: 'stop', en: 'stopped', meaning: 'dừng lại' },
+            { vi: 'carry', en: 'carried', meaning: 'mang, vác' },
+            { vi: 'cry', en: 'cried', meaning: 'khóc' },
+            { vi: 'live', en: 'lived', meaning: 'sống' },
+            { vi: 'work', en: 'worked', meaning: 'làm việc' },
+            { vi: 'travel', en: ['traveled', 'travelled'], meaning: 'du lịch' },
+            { vi: 'start', en: 'started', meaning: 'bắt đầu' },
+            { vi: 'finish', en: 'finished', meaning: 'kết thúc' },
+            { vi: 'wait', en: 'waited', meaning: 'đợi' },
+            { vi: 'move', en: 'moved', meaning: 'di chuyển' },
+            { vi: 'enjoy', en: 'enjoyed', meaning: 'thích thú' },
+            { vi: 'use', en: 'used', meaning: 'sử dụng' },
+            { vi: 'give', en: 'gave', meaning: 'đưa, cho' },
+            { vi: 'repair', en: 'repaired', meaning: 'sửa chữa' },
+            { vi: 'draw', en: 'drew', meaning: 'vẽ' },
+            { vi: 'feel', en: 'felt', meaning: 'cảm thấy' },
+            { vi: 'catch', en: 'caught', meaning: 'bắt, chụp' },
+            { vi: 'find', en: 'found', meaning: 'tìm thấy' },
+            { vi: 'send', en: 'sent', meaning: 'gửi' },
+            { vi: 'meet', en: 'met', meaning: 'gặp' },
+            { vi: 'build', en: 'built', meaning: 'xây dựng' },
+            { vi: 'break', en: 'broke', meaning: 'làm vỡ' },
+            { vi: 'cut', en: 'cut', meaning: 'cắt' },
+            { vi: 'tell', en: 'told', meaning: 'nói, kể' },
+            { vi: 'fly', en: 'flew', meaning: 'bay' },
+            { vi: 'hear', en: 'heard', meaning: 'nghe' },
+            { vi: 'hold', en: 'held', meaning: 'cầm, giữ' },
+            { vi: 'sit', en: 'sat', meaning: 'ngồi' },
+            { vi: 'speak', en: 'spoke', meaning: 'nói' },
+            { vi: 'forget', en: 'forgot', meaning: 'quên' },
+            { vi: 'ride', en: 'rode', meaning: 'cưỡi, đi xe' },
+            { vi: 'know', en: 'knew', meaning: 'biết' },
+        ];
+
+        const correctionTopicSentences = [
+            { vi: "I goed to school yesterday.", en: "I went to school yesterday.", meaning: "Tôi đã đi học ngày hôm qua." },
+            { vi: "She eated an apple this morning.", en: "She ate an apple this morning.", meaning: "Cô ấy đã ăn một quả táo sáng nay." },
+            { vi: "They buyed some milk.", en: "They bought some milk.", meaning: "Họ đã mua một ít sữa." },
+            { vi: "He writed a letter to his friend.", en: "He wrote a letter to his friend.", meaning: "Anh ấy đã viết một lá thư cho bạn của mình." },
+            { vi: "We runned in the park.", en: "We ran in the park.", meaning: "Chúng tôi đã chạy trong công viên." },
+            { vi: "My mother maked a cake.", en: "My mother made a cake.", meaning: "Mẹ tôi đã làm một cái bánh." },
+            { vi: "The boy taked the bus to school.", en: "The boy took the bus to school.", meaning: "Cậu bé đã đi xe buýt đến trường." },
+            { vi: "I seeed a movie last night.", en: "I saw a movie last night.", meaning: "Tôi đã xem một bộ phim tối qua." },
+            { vi: "She drinked orange juice.", en: "She drank orange juice.", meaning: "Cô ấy đã uống nước cam." },
+            { vi: "They swimmed in the river.", en: "They swam in the river.", meaning: "Họ đã bơi ở sông." },
+            { vi: "He thinked about his homework.", en: "He thought about his homework.", meaning: "Anh ấy đã nghĩ về bài tập về nhà của mình." },
+            { vi: "We buyed a new car.", en: "We bought a new car.", meaning: "Chúng tôi đã mua một chiếc ô tô mới." },
+            { vi: "I drawed a nice picture.", en: "I drew a nice picture.", meaning: "Tôi đã vẽ một bức tranh đẹp." },
+            { vi: "She readed a story.", en: "She read a story.", meaning: "Cô ấy đã đọc một câu chuyện." },
+            { vi: "They sleeped early last night.", en: "They slept early last night.", meaning: "Họ đã ngủ sớm tối qua." },
+            { vi: "He bringed his bag to school.", en: "He brought his bag to school.", meaning: "Anh ấy đã mang cặp đến trường." },
+            { vi: "I feeled happy yesterday.", en: "I felt happy yesterday.", meaning: "Tôi đã cảm thấy vui vẻ ngày hôm qua." },
+            { vi: "She catched the ball.", en: "She caught the ball.", meaning: "Cô ấy đã bắt được quả bóng." },
+            { vi: "They finded a lost dog.", en: "They found a lost dog.", meaning: "Họ đã tìm thấy một con chó bị lạc." },
+            { vi: "He sended an email.", en: "He sent an email.", meaning: "Anh ấy đã gửi một email." },
+            { vi: "We meeted our friends.", en: "We met our friends.", meaning: "Chúng tôi đã gặp bạn bè của mình." },
+            { vi: "I builded a sandcastle.", en: "I built a sandcastle.", meaning: "Tôi đã xây một lâu đài cát." },
+            { vi: "She breaked her pencil.", en: "She broke her pencil.", meaning: "Cô ấy đã làm gãy bút chì của mình." },
+            { vi: "They cutted the paper.", en: "They cut the paper.", meaning: "Họ đã cắt tờ giấy." },
+            { vi: "He drawed on the board.", en: "He drew on the board.", meaning: "Anh ấy đã vẽ lên bảng." },
+            { vi: "We buyed tickets for the show.", en: "We bought tickets for the show.", meaning: "Chúng tôi đã mua vé cho buổi biểu diễn." },
+            { vi: "I thinked about the answer.", en: "I thought about the answer.", meaning: "Tôi đã nghĩ về câu trả lời." },
+            { vi: "She telled me the truth.", en: "She told me the truth.", meaning: "Cô ấy đã nói cho tôi sự thật." },
+            { vi: "They runned very fast.", en: "They ran very fast.", meaning: "Họ đã chạy rất nhanh." },
+            { vi: "He writed his name.", en: "He wrote his name.", meaning: "Anh ấy đã viết tên của mình." },
+            { vi: "I sitted on the chair.", en: "I sat on the chair.", meaning: "Tôi đã ngồi trên ghế." },
+            { vi: "She drawed her family.", en: "She drew her family.", meaning: "Cô ấy đã vẽ gia đình của mình." },
+            { vi: "They eated lunch together.", en: "They ate lunch together.", meaning: "Họ đã ăn trưa cùng nhau." },
+            { vi: "He flyed to Hanoi.", en: "He flew to Hanoi.", meaning: "Anh ấy đã bay đến Hà Nội." },
+            { vi: "We gived her a gift.", en: "We gave her a gift.", meaning: "Chúng tôi đã tặng cô ấy một món quà." },
+            { vi: "I heared a strange sound.", en: "I heard a strange sound.", meaning: "Tôi đã nghe thấy một âm thanh lạ." },
+            { vi: "She holded a baby.", en: "She held a baby.", meaning: "Cô ấy đã bế một em bé." },
+            { vi: "They thinked it was easy.", en: "They thought it was easy.", meaning: "Họ đã nghĩ rằng nó dễ." },
+            { vi: "He bringed some flowers.", en: "He brought some flowers.", meaning: "Anh ấy đã mang một vài bông hoa." },
+            { vi: "I feeled cold.", en: "I felt cold.", meaning: "Tôi đã cảm thấy lạnh." },
+            { vi: "She writed a story.", en: "She wrote a story.", meaning: "Cô ấy đã viết một câu chuyện." },
+            { vi: "They drinked coffee.", en: "They drank coffee.", meaning: "Họ đã uống cà phê." },
+            { vi: "He builded a house.", en: "He built a house.", meaning: "Anh ấy đã xây một ngôi nhà." },
+            { vi: "I buyed new shoes.", en: "I bought new shoes.", meaning: "Tôi đã mua giày mới." },
+            { vi: "She sendded a message.", en: "She sent a message.", meaning: "Cô ấy đã gửi một tin nhắn." },
+            { vi: "They rided their bikes.", en: "They rode their bikes.", meaning: "Họ đã đi xe đạp của họ." },
+            { vi: "We taked many photos.", en: "We took many photos.", meaning: "Chúng tôi đã chụp nhiều ảnh." },
+            { vi: "He speaked loudly.", en: "He spoke loudly.", meaning: "Anh ấy đã nói to." },
+            { vi: "I breaked my phone.", en: "I broke my phone.", meaning: "Tôi đã làm hỏng điện thoại của mình." },
+            { vi: "She forgetted her book.", en: "She forgot her book.", meaning: "Cô ấy đã quên sách của mình." },
+        ];
+
+        const simplePastRewriteSentences = [
+            { vi: "I go to school every day.", en: "I went to school yesterday.", promptMeaning: "Tôi đi học mỗi ngày.", meaning: "Tôi đã đi học ngày hôm qua." },
+            { vi: "She eats an apple every morning.", en: "She ate an apple yesterday morning.", promptMeaning: "Cô ấy ăn một quả táo mỗi sáng.", meaning: "Cô ấy đã ăn một quả táo sáng hôm qua." },
+            { vi: "They play football every weekend.", en: "They played football last weekend.", promptMeaning: "Họ chơi bóng đá mỗi cuối tuần.", meaning: "Họ đã chơi bóng đá cuối tuần trước." },
+            { vi: "He does his homework in the evening.", en: "He did his homework last night.", promptMeaning: "Anh ấy làm bài tập về nhà vào buổi tối.", meaning: "Anh ấy đã làm bài tập về nhà tối qua." },
+            { vi: "We watch TV every night.", en: "We watched TV last night.", promptMeaning: "Chúng tôi xem TV mỗi tối.", meaning: "Chúng tôi đã xem TV tối qua." },
+            { vi: "My mother cooks dinner every day.", en: "My mother cooked dinner yesterday.", promptMeaning: "Mẹ tôi nấu bữa tối mỗi ngày.", meaning: "Mẹ tôi đã nấu bữa tối hôm qua." },
+            { vi: "I get up at 6 a.m. every day.", en: "I got up at 6 a.m. yesterday.", promptMeaning: "Tôi thức dậy lúc 6 giờ sáng mỗi ngày.", meaning: "Tôi đã thức dậy lúc 6 giờ sáng hôm qua." },
+            { vi: "She goes to the market every Sunday.", en: "She went to the market last Sunday.", promptMeaning: "Cô ấy đi chợ mỗi Chủ Nhật.", meaning: "Cô ấy đã đi chợ Chủ Nhật tuần trước." },
+            { vi: "They study English every afternoon.", en: "They studied English yesterday afternoon.", promptMeaning: "Họ học tiếng Anh mỗi buổi chiều.", meaning: "Họ đã học tiếng Anh chiều hôm qua." },
+            { vi: "He reads a book before bed.", en: "He read a book before bed last night.", promptMeaning: "Anh ấy đọc sách trước khi đi ngủ.", meaning: "Anh ấy đã đọc sách trước khi đi ngủ tối qua." },
+            { vi: "We clean the house every Saturday.", en: "We cleaned the house last Saturday.", promptMeaning: "Chúng tôi dọn dẹp nhà cửa mỗi Thứ Bảy.", meaning: "Chúng tôi đã dọn dẹp nhà cửa Thứ Bảy tuần trước." },
+            { vi: "I visit my grandparents every week.", en: "I visited my grandparents last week.", promptMeaning: "Tôi thăm ông bà mỗi tuần.", meaning: "Tôi đã thăm ông bà tuần trước." },
+            { vi: "She listens to music every evening.", en: "She listened to music yesterday evening.", promptMeaning: "Cô ấy nghe nhạc mỗi buổi tối.", meaning: "Cô ấy đã nghe nhạc tối hôm qua." },
+            { vi: "They play games after school.", en: "They played games after school yesterday.", promptMeaning: "Họ chơi game sau giờ học.", meaning: "Họ đã chơi game sau giờ học hôm qua." },
+            { vi: "He runs in the park every morning.", en: "He ran in the park yesterday morning.", promptMeaning: "Anh ấy chạy trong công viên mỗi sáng.", meaning: "Anh ấy đã chạy trong công viên sáng hôm qua." },
+            { vi: "I make breakfast for my family.", en: "I made breakfast for my family yesterday.", promptMeaning: "Tôi làm bữa sáng cho gia đình.", meaning: "Tôi đã làm bữa sáng cho gia đình hôm qua." },
+            { vi: "She teaches English at school.", en: "She taught English at school last year.", promptMeaning: "Cô ấy dạy tiếng Anh ở trường.", meaning: "Cô ấy đã dạy tiếng Anh ở trường năm ngoái." },
+            { vi: "They learn new words every day.", en: "They learned new words yesterday.", promptMeaning: "Họ học từ mới mỗi ngày.", meaning: "Họ đã học từ mới hôm qua." },
+            { vi: "He buys milk every morning.", en: "He bought milk yesterday morning.", promptMeaning: "Anh ấy mua sữa mỗi sáng.", meaning: "Anh ấy đã mua sữa sáng hôm qua." },
+            { vi: "We talk about our homework every day.", en: "We talked about our homework yesterday.", promptMeaning: "Chúng tôi nói chuyện về bài tập mỗi ngày.", meaning: "Chúng tôi đã nói chuyện về bài tập hôm qua." },
+            { vi: "I write a letter to my friend.", en: "I wrote a letter to my friend yesterday.", promptMeaning: "Tôi viết thư cho bạn.", meaning: "Tôi đã viết thư cho bạn hôm qua." },
+            { vi: "She takes a shower in the morning.", en: "She took a shower yesterday morning.", promptMeaning: "Cô ấy tắm vào buổi sáng.", meaning: "Cô ấy đã tắm vào sáng hôm qua." },
+            { vi: "They eat lunch at school.", en: "They ate lunch at school yesterday.", promptMeaning: "Họ ăn trưa ở trường.", meaning: "Họ đã ăn trưa ở trường hôm qua." },
+            { vi: "We walk to school every day.", en: "We walked to school yesterday.", promptMeaning: "Chúng tôi đi bộ đến trường mỗi ngày.", meaning: "Chúng tôi đã đi bộ đến trường hôm qua." },
+            { vi: "He helps his mother after dinner.", en: "He helped his mother after dinner yesterday.", promptMeaning: "Anh ấy giúp mẹ sau bữa tối.", meaning: "Anh ấy đã giúp mẹ sau bữa tối hôm qua." },
+            { vi: "I sleep at 10 o’clock every night.", en: "I slept at 10 o’clock last night.", promptMeaning: "Tôi ngủ lúc 10 giờ mỗi tối.", meaning: "Tôi đã ngủ lúc 10 giờ tối qua." },
+            { vi: "She drinks milk every morning.", en: "She drank milk yesterday morning.", promptMeaning: "Cô ấy uống sữa mỗi sáng.", meaning: "Cô ấy đã uống sữa sáng hôm qua." },
+            { vi: "They watch movies on Sundays.", en: "They watched a movie last Sunday.", promptMeaning: "Họ xem phim vào các ngày Chủ Nhật.", meaning: "Họ đã xem một bộ phim Chủ Nhật tuần trước." },
+            { vi: "My father works in a hospital.", en: "My father worked in a hospital last year.", promptMeaning: "Bố tôi làm việc trong bệnh viện.", meaning: "Bố tôi đã làm việc trong bệnh viện năm ngoái." },
+            { vi: "We play basketball after school.", en: "We played basketball after school yesterday.", promptMeaning: "Chúng tôi chơi bóng rổ sau giờ học.", meaning: "Chúng tôi đã chơi bóng rổ sau giờ học hôm qua." },
+            { vi: "I wash my clothes every week.", en: "I washed my clothes last week.", promptMeaning: "Tôi giặt quần áo mỗi tuần.", meaning: "Tôi đã giặt quần áo tuần trước." },
+            { vi: "She draws a picture every day.", en: "She drew a picture yesterday.", promptMeaning: "Cô ấy vẽ một bức tranh mỗi ngày.", meaning: "Cô ấy đã vẽ một bức tranh hôm qua." },
+            { vi: "They travel to the city every summer.", en: ["They traveled to the city last summer.", "They travelled to the city last summer."], promptMeaning: "Họ đi du lịch thành phố mỗi mùa hè.", meaning: "Họ đã đi du lịch thành phố mùa hè năm ngoái." },
+            { vi: "We visit our friends every month.", en: "We visited our friends last month.", promptMeaning: "Chúng tôi thăm bạn bè mỗi tháng.", meaning: "Chúng tôi đã thăm bạn bè tháng trước." },
+            { vi: "I listen to my teacher carefully.", en: "I listened to my teacher carefully yesterday.", promptMeaning: "Tôi lắng nghe giáo viên của mình một cách cẩn thận.", meaning: "Tôi đã lắng nghe giáo viên của mình một cách cẩn thận hôm qua." },
+            { vi: "He runs fast every morning.", en: "He ran fast yesterday morning.", promptMeaning: "Anh ấy chạy nhanh mỗi sáng.", meaning: "Anh ấy đã chạy nhanh sáng hôm qua." },
+            { vi: "She studies hard for the exam.", en: "She studied hard for the exam last night.", promptMeaning: "Cô ấy học chăm chỉ cho kỳ thi.", meaning: "Cô ấy đã học chăm chỉ cho kỳ thi tối qua." },
+            { vi: "They cook lunch for their family.", en: "They cooked lunch for their family yesterday.", promptMeaning: "Họ nấu bữa trưa cho gia đình.", meaning: "Họ đã nấu bữa trưa cho gia đình hôm qua." },
+            { vi: "We clean the classroom every Friday.", en: "We cleaned the classroom last Friday.", promptMeaning: "Chúng tôi dọn dẹp lớp học mỗi Thứ Sáu.", meaning: "Chúng tôi đã dọn dẹp lớp học Thứ Sáu tuần trước." },
+            { vi: "I open the window every morning.", en: "I opened the window yesterday morning.", promptMeaning: "Tôi mở cửa sổ mỗi sáng.", meaning: "Tôi đã mở cửa sổ sáng hôm qua." },
+            { vi: "She closes the door before leaving.", en: "She closed the door before leaving yesterday.", promptMeaning: "Cô ấy đóng cửa trước khi rời đi.", meaning: "Cô ấy đã đóng cửa trước khi rời đi hôm qua." },
+            { vi: "They fix their bikes every weekend.", en: "They fixed their bikes last weekend.", promptMeaning: "Họ sửa xe đạp mỗi cuối tuần.", meaning: "Họ đã sửa xe đạp cuối tuần trước." },
+            { vi: "We stop at the shop after school.", en: "We stopped at the shop after school yesterday.", promptMeaning: "Chúng tôi dừng lại ở cửa hàng sau giờ học.", meaning: "Chúng tôi đã dừng lại ở cửa hàng sau giờ học hôm qua." },
+            { vi: "I cry when I feel sad.", en: "I cried when I felt sad yesterday.", promptMeaning: "Tôi khóc khi tôi cảm thấy buồn.", meaning: "Tôi đã khóc khi tôi cảm thấy buồn hôm qua." },
+            { vi: "She carries her bag to school.", en: "She carried her bag to school yesterday.", promptMeaning: "Cô ấy mang cặp đến trường.", meaning: "Cô ấy đã mang cặp đến trường hôm qua." },
+            { vi: "They enjoy the picnic every summer.", en: "They enjoyed the picnic last summer.", promptMeaning: "Họ tận hưởng chuyến dã ngoại mỗi mùa hè.", meaning: "Họ đã tận hưởng chuyến dã ngoại mùa hè năm ngoái." },
+            { vi: "We live in that house.", en: "We lived in that house last year.", promptMeaning: "Chúng tôi sống trong ngôi nhà đó.", meaning: "Chúng tôi đã sống trong ngôi nhà đó năm ngoái." },
+            { vi: "I use my computer every day.", en: "I used my computer yesterday.", promptMeaning: "Tôi sử dụng máy tính mỗi ngày.", meaning: "Tôi đã sử dụng máy tính hôm qua." },
+            { vi: "She dances beautifully every weekend.", en: "She danced beautifully last weekend.", promptMeaning: "Cô ấy nhảy đẹp mỗi cuối tuần.", meaning: "Cô ấy đã nhảy đẹp cuối tuần trước." },
+            { vi: "They start class at eight o’clock.", en: "They started class at eight o’clock yesterday.", promptMeaning: "Họ bắt đầu lớp học lúc tám giờ.", meaning: "Họ đã bắt đầu lớp học lúc tám giờ hôm qua." },
+        ];
+
+        const writeFullSentenceSimplePastTopicSentences = [
+            { vi: "I / watch / TV / last night", en: "I watched TV last night.", meaning: "Tôi đã xem TV tối qua." },
+            { vi: "She / play / badminton / yesterday", en: "She played badminton yesterday.", meaning: "Cô ấy đã chơi cầu lông ngày hôm qua." },
+            { vi: "They / visit / the zoo / last weekend", en: "They visited the zoo last weekend.", meaning: "Họ đã thăm sở thú cuối tuần trước." },
+            { vi: "He / clean / his room / yesterday morning", en: "He cleaned his room yesterday morning.", meaning: "Anh ấy đã dọn phòng sáng hôm qua." },
+            { vi: "We / cook / dinner / last night", en: "We cooked dinner last night.", meaning: "Chúng tôi đã nấu bữa tối tối qua." },
+            { vi: "I / study / English / yesterday", en: "I studied English yesterday.", meaning: "Tôi đã học tiếng Anh ngày hôm qua." },
+            { vi: "She / open / the window / this morning", en: "She opened the window this morning.", meaning: "Cô ấy đã mở cửa sổ sáng nay." },
+            { vi: "They / wash / their clothes / last Sunday", en: "They washed their clothes last Sunday.", meaning: "Họ đã giặt quần áo Chủ Nhật tuần trước." },
+            { vi: "He / play / football / yesterday afternoon", en: "He played football yesterday afternoon.", meaning: "Cậu ấy đã chơi bóng đá chiều hôm qua." },
+            { vi: "We / dance / at the party / last night", en: "We danced at the party last night.", meaning: "Chúng tôi đã khiêu vũ ở bữa tiệc tối qua." },
+            { vi: "I / visit / my grandparents / last week", en: "I visited my grandparents last week.", meaning: "Tôi đã thăm ông bà tuần trước." },
+            { vi: "She / watch / a movie / last night", en: "She watched a movie last night.", meaning: "Cô ấy đã xem một bộ phim tối qua." },
+            { vi: "They / walk / to school / yesterday", en: "They walked to school yesterday.", meaning: "Họ đã đi bộ đến trường ngày hôm qua." },
+            { vi: "He / talk / to his friend / yesterday morning", en: "He talked to his friend yesterday morning.", meaning: "Anh ấy đã nói chuyện với bạn mình sáng hôm qua." },
+            { vi: "We / travel / to Da Nang / last summer", en: ["We traveled to Da Nang last summer.", "We travelled to Da Nang last summer."], meaning: "Chúng tôi đã du lịch Đà Nẵng mùa hè năm ngoái." },
+            { vi: "I / clean / my bike / yesterday", en: "I cleaned my bike yesterday.", meaning: "Tôi đã lau chùi xe đạp của mình ngày hôm qua." },
+            { vi: "She / cook / lunch / yesterday", en: "She cooked lunch yesterday.", meaning: "Cô ấy đã nấu bữa trưa ngày hôm qua." },
+            { vi: "They / visit / their teacher / last weekend", en: "They visited their teacher last weekend.", meaning: "Họ đã thăm giáo viên của họ cuối tuần trước." },
+            { vi: "He / study / hard / last night", en: "He studied hard last night.", meaning: "Anh ấy đã học chăm chỉ tối qua." },
+            { vi: "We / paint / the fence / yesterday", en: "We painted the fence yesterday.", meaning: "Chúng tôi đã sơn hàng rào ngày hôm qua." },
+            { vi: "I / listen / to music / last night", en: "I listened to music last night.", meaning: "Tôi đã nghe nhạc tối qua." },
+            { vi: "She / open / her bag / yesterday", en: "She opened her bag yesterday.", meaning: "Cô ấy đã mở cặp của mình ngày hôm qua." },
+            { vi: "They / live / in Hue / last year", en: "They lived in Hue last year.", meaning: "Họ đã sống ở Huế năm ngoái." },
+            { vi: "He / help / his mother / yesterday afternoon", en: "He helped his mother yesterday afternoon.", meaning: "Cậu ấy đã giúp mẹ mình chiều hôm qua." },
+            { vi: "We / enjoy / the picnic / last Sunday", en: "We enjoyed the picnic last Sunday.", meaning: "Chúng tôi đã tận hưởng buổi dã ngoại Chủ Nhật tuần trước." },
+            { vi: "I / use / the computer / yesterday", en: "I used the computer yesterday.", meaning: "Tôi đã sử dụng máy tính ngày hôm qua." },
+            { vi: "She / watch / a cartoon / last night", en: "She watched a cartoon last night.", meaning: "Cô ấy đã xem phim hoạt hình tối qua." },
+            { vi: "They / clean / the classroom / yesterday", en: "They cleaned the classroom yesterday.", meaning: "Họ đã dọn dẹp lớp học ngày hôm qua." },
+            { vi: "He / play / the guitar / last weekend", en: "He played the guitar last weekend.", meaning: "Anh ấy đã chơi guitar cuối tuần trước." },
+            { vi: "We / talk / about the film / yesterday", en: "We talked about the film yesterday.", meaning: "Chúng tôi đã nói về bộ phim ngày hôm qua." },
+            { vi: "I / start / my homework / last night", en: "I started my homework last night.", meaning: "Tôi đã bắt đầu làm bài tập về nhà tối qua." },
+            { vi: "She / finish / her project / yesterday", en: "She finished her project yesterday.", meaning: "Cô ấy đã hoàn thành dự án của mình ngày hôm qua." },
+            { vi: "They / wash / the car / last Sunday", en: "They washed the car last Sunday.", meaning: "Họ đã rửa xe Chủ Nhật tuần trước." },
+            { vi: "He / move / to a new house / last month", en: "He moved to a new house last month.", meaning: "Anh ấy đã chuyển đến một ngôi nhà mới tháng trước." },
+            { vi: "We / travel / to the countryside / last holiday", en: ["We traveled to the countryside last holiday.", "We travelled to the countryside last holiday."], meaning: "Chúng tôi đã đi về miền quê kỳ nghỉ trước." },
+            { vi: "I / play / chess / with my friend / yesterday", en: "I played chess with my friend yesterday.", meaning: "Tôi đã chơi cờ với bạn tôi ngày hôm qua." },
+            { vi: "She / cook / spaghetti / last night", en: "She cooked spaghetti last night.", meaning: "Cô ấy đã nấu mỳ Ý tối qua." },
+            { vi: "They / visit / their cousins / last weekend", en: "They visited their cousins last weekend.", meaning: "Họ đã thăm anh em họ cuối tuần trước." },
+            { vi: "He / clean / the floor / yesterday morning", en: "He cleaned the floor yesterday morning.", meaning: "Anh ấy đã lau sàn nhà sáng hôm qua." },
+            { vi: "We / walk / in the park / yesterday afternoon", en: "We walked in the park yesterday afternoon.", meaning: "Chúng tôi đã đi dạo trong công viên chiều hôm qua." },
+            { vi: "I / dance / at the festival / last night", en: "I danced at the festival last night.", meaning: "Tôi đã nhảy múa ở lễ hội tối qua." },
+            { vi: "She / talk / to her mother / yesterday", en: "She talked to her mother yesterday.", meaning: "Cô ấy đã nói chuyện với mẹ cô ấy ngày hôm qua." },
+            { vi: "They / play / basketball / after school / yesterday", en: "They played basketball after school yesterday.", meaning: "Họ đã chơi bóng rổ sau giờ học ngày hôm qua." },
+            { vi: "He / watch / the news / last night", en: "He watched the news last night.", meaning: "Anh ấy đã xem tin tức tối qua." },
+            { vi: "We / study / Math / yesterday morning", en: "We studied Math yesterday morning.", meaning: "Chúng tôi đã học Toán sáng hôm qua." },
+            { vi: "I / clean / my desk / yesterday", en: "I cleaned my desk yesterday.", meaning: "Tôi đã dọn dẹp bàn làm việc của mình ngày hôm qua." },
+            { vi: "She / help / her sister / last weekend", en: "She helped her sister last weekend.", meaning: "Cô ấy đã giúp chị/em gái của mình cuối tuần trước." },
+            { vi: "They / enjoy / the show / last night", en: "They enjoyed the show last night.", meaning: "Họ đã thưởng thức buổi biểu diễn tối qua." },
+            { vi: "He / travel / to Hanoi / last summer", en: ["He traveled to Hanoi last summer.", "He travelled to Hanoi last summer."], meaning: "Anh ấy đã du lịch Hà Nội mùa hè năm ngoái." },
+            { vi: "We / visit / the museum / yesterday", en: "We visited the museum yesterday.", meaning: "Chúng tôi đã thăm viện bảo tàng ngày hôm qua." },
+        ];
+
+        const TOPICS = [
+            {
+                name: "Luyện tập Quá khứ đơn",
+                sentences: simplePastSentences.map(item => ({ ...item, emoji: '✍️' })).sort(() => Math.random() - 0.5),
+                isSpecial: true,
+                color: 'bg-red-500',
+                hoverColor: 'hover:bg-red-600',
+            },
+            {
+                name: "Find the Mistake & Rewrite",
+                sentences: correctionTopicSentences.map(item => ({ ...item, emoji: '🔍' })).sort(() => Math.random() - 0.5),
+                isCorrectionTopic: true,
+                color: 'bg-blue-500',
+                hoverColor: 'hover:bg-blue-600',
+            },
+            {
+                name: "Rewrite: Simple Past",
+                sentences: simplePastRewriteSentences.map(item => ({ ...item, emoji: '📝' })).sort(() => Math.random() - 0.5),
+                isCorrectionTopic: true,
+                color: 'bg-green-500',
+                hoverColor: 'hover:bg-green-600',
+            },
+            {
+                name: "Write Full Sentences: Simple Past",
+                sentences: writeFullSentenceSimplePastTopicSentences.map(item => ({ ...item, emoji: '✍️' })).sort(() => Math.random() - 0.5),
+                isCorrectionTopic: true,
+                color: 'bg-purple-500',
+                hoverColor: 'hover:bg-purple-600',
+            }
+        ];
+
+        const Confetti = () => {
+            const canvasRef = useRef(null);
+
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                let width = window.innerWidth;
+                let height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+
+                const particles = [];
+                const colors = ['#ec407a', '#ab47bc', '#42a5f5', '#66bb6a', '#ffa726', '#ef5350'];
+
+                class Particle {
+                    constructor() {
+                        this.x = Math.random() * width;
+                        this.y = Math.random() * -height;
+                        this.size = Math.random() * 10 + 5;
+                        this.speedX = Math.random() * 3 - 1.5;
+                        this.speedY = Math.random() * 5 + 2;
+                        this.color = colors[Math.floor(Math.random() * colors.length)];
+                    }
+
+                    update() {
+                        this.x += this.speedX;
+                        this.y += this.speedY;
+                        if (this.y > height) {
+                            this.y = -this.size;
+                            this.x = Math.random() * width;
+                        }
+                    }
+
+                    draw() {
+                        if (!ctx) return;
+                        ctx.fillStyle = this.color;
+                        ctx.beginPath();
+                        ctx.fillRect(this.x, this.y, this.size, this.size * 1.5);
+                        ctx.fill();
+                    }
+                }
+
+                function init() {
+                    for (let i = 0; i < 150; i++) {
+                        particles.push(new Particle());
+                    }
+                }
+
+                let animationFrameId;
+
+                function animate() {
+                    if (!ctx) return;
+                    ctx.clearRect(0, 0, width, height);
+                    particles.forEach(p => {
+                        p.update();
+                        p.draw();
+                    });
+                    animationFrameId = requestAnimationFrame(animate);
+                }
+
+                init();
+                animate();
+
+                const timeoutId = setTimeout(() => {
+                    cancelAnimationFrame(animationFrameId);
+                }, 5000);
+
+                const handleResize = () => {
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    if (canvas) {
+                        canvas.width = width;
+                        canvas.height = height;
+                    }
+                };
+
+                window.addEventListener('resize', handleResize);
+
+                return () => {
+                    cancelAnimationFrame(animationFrameId);
+                    clearTimeout(timeoutId);
+                    window.removeEventListener('resize', handleResize);
+                };
+            }, []);
+
+            return <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full pointer-events-none z-10" />;
+        };
+
+        const ErrorDiff = ({ userAnswer, correctAnswer }) => {
+            const chars = userAnswer.split('');
+            return (
+                <React.Fragment>
+                    {chars.map((char, index) => {
+                        const isCorrect = index < correctAnswer.length && char.toLowerCase() === correctAnswer[index].toLowerCase();
+                        return (
+                            <span key={index} className={!isCorrect ? 'text-red-600 font-bold underline bg-red-100' : ''}>
+                                {char}
+                            </span>
+                        );
+                    })}
+                </React.Fragment>
+            );
+        };
+
+        const ReviewErrorsScreen = ({ errors, onBack }) => {
+            const getCorrectAnswer = (sentence) => {
+                return Array.isArray(sentence.en) ? sentence.en[0] : sentence.en;
+            };
+
+            return (
+                <div className="p-6 bg-white rounded-3xl shadow-2xl max-w-4xl mx-auto">
+                    <h1 className="text-2xl md:text-3xl font-bold text-pink-600 text-center mb-6">
+                        Xem lại các lỗi sai của bạn
+                    </h1>
+                    <ul className="list-none p-0 w-full max-h-[60vh] overflow-y-auto border border-gray-200 rounded-lg">
+                        {errors.map((error, index) => (
+                            <li key={index} className="p-4 border-b border-gray-200 text-left last:border-b-0">
+                                <div className="text-sm font-semibold text-gray-500 mb-2">
+                                    <span className="font-bold">Câu hỏi: </span>
+                                    <span>
+                                        {error.sentence.vi}
+                                        {error.sentence.promptMeaning && ` (${error.sentence.promptMeaning})`}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="font-bold text-sm text-green-600 mr-2">Đáp án đúng:</span>
+                                    <span className="text-green-700 break-all">{getCorrectAnswer(error.sentence)}</span>
+                                </div>
+                                <div>
+                                    <span className="font-bold text-sm text-red-600 mr-2">Bạn đã viết:</span>
+                                    <span className="text-red-700 break-all">
+                                        <ErrorDiff userAnswer={error.userAnswer} correctAnswer={getCorrectAnswer(error.sentence)} />
+                                    </span>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                    <div className="text-center mt-6">
+                        <button
+                            onClick={onBack}
+                            className="py-3 px-8 bg-pink-500 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-pink-600 transform hover:-translate-y-1 transition-all"
+                        >
+                            Quay lại
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+
+        const CongratsScreen = ({ score, total, hasErrors, onReview, onPlayAgain }) => {
+            const isPerfect = score === total;
+
+            return (
+                <div className="relative text-center p-8 bg-white rounded-3xl shadow-2xl overflow-hidden">
+                    {isPerfect && <Confetti />}
+                    <h1 className="text-[clamp(2em,6vw,3.5em)] font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-500 mb-2">
+                        {isPerfect ? "Điểm tuyệt đối!" : "Làm tốt lắm!"}
+                    </h1>
+                    <p className="text-[clamp(1.2em,4vw,1.8em)] text-gray-700 font-semibold mb-6">
+                        Bạn đã đạt {score} trên {total} điểm.
+                    </p>
+                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                        {hasErrors && (
+                            <button
+                                onClick={onReview}
+                                className="w-full sm:w-auto py-3 px-8 bg-amber-500 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-amber-600 transform hover:-translate-y-1 transition-all"
+                            >
+                                Xem lại lỗi sai
+                            </button>
+                        )}
+                        <button
+                            onClick={onPlayAgain}
+                            className="w-full sm:w-auto py-3 px-8 bg-pink-500 text-white font-bold text-lg rounded-xl shadow-lg hover:bg-pink-600 transform hover:-translate-y-1 transition-all"
+                        >
+                            Chọn chủ đề khác
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+        
+        const GameScreen = ({ topic, onGameFinish, onBackToTopics }) => {
+            const [currentIndex, setCurrentIndex] = useState(0);
+            const [userInput, setUserInput] = useState('');
+            const [score, setScore] = useState(0);
+            const [errors, setErrors] = useState([]);
+            const [feedback, setFeedback] = useState('idle');
+            const [showHint, setShowHint] = useState(false);
+            const [revealedAnswer, setRevealedAnswer] = useState('');
+            const [revealedMeaningText, setRevealedMeaningText] = useState('');
+            const [incorrectAttempts, setIncorrectAttempts] = useState(0);
+            const inputRef = useRef(null);
+
+            const scoreRef = useRef(score);
+            useEffect(() => {
+                scoreRef.current = score;
+            }, [score]);
+
+            const errorsRef = useRef(errors);
+            useEffect(() => {
+                errorsRef.current = errors;
+            }, [errors]);
+
+            const currentSentence = topic.sentences[currentIndex];
+
+            const getCorrectAnswer = useCallback(() => {
+                if (!currentSentence) return '';
+                return Array.isArray(currentSentence.en) ? currentSentence.en[0] : currentSentence.en;
+            }, [currentSentence]);
+
+            const getWordCount = useCallback(() => {
+                const correctAnswer = getCorrectAnswer();
+                if (!correctAnswer) return 0;
+                return correctAnswer.trim().split(/\s+/).filter(Boolean).length;
+            }, [getCorrectAnswer]);
+
+            const resetForNext = useCallback(() => {
+                if (currentIndex + 1 < topic.sentences.length) {
+                    setCurrentIndex(currentIndex + 1);
+                } else {
+                    onGameFinish(scoreRef.current, errorsRef.current);
+                }
+                setFeedback('idle');
+                setUserInput('');
+                setShowHint(false);
+                setRevealedAnswer('');
+                setRevealedMeaningText('');
+                setIncorrectAttempts(0);
+            }, [currentIndex, topic.sentences.length, onGameFinish]);
+
+            const handleCheck = useCallback(() => {
+                if (!userInput.trim() || feedback !== 'idle' || !currentSentence) return;
+
+                const correctAnswers = Array.isArray(currentSentence.en) ? currentSentence.en : [currentSentence.en];
+                const isAnswerCorrect = correctAnswers.some(ans => ans.trim().toLowerCase() === userInput.trim().toLowerCase());
+
+                if (isAnswerCorrect) {
+                    if (incorrectAttempts < 2) {
+                        setScore(s => s + 1);
+                    }
+                    setFeedback('correct');
+                    if (topic.isSpecial) {
+                        setRevealedAnswer(getCorrectAnswer());
+                    }
+                    if (topic.name.includes("Rewrite") && topic.name !== "Rewrite: Simple Past") {
+                        setRevealedMeaningText(currentSentence.meaning || '');
+                    }
+                    setTimeout(resetForNext, 1500);
+                } else {
+                    setIncorrectAttempts(prev => prev + 1);
+                    setFeedback('incorrect');
+
+                    setErrors(prevErrors => {
+                        const hasErrorForCurrentSentence = prevErrors.some(e => e.sentence.vi === currentSentence.vi);
+                        if (!hasErrorForCurrentSentence) {
+                            return [...prevErrors, { sentence: currentSentence, userAnswer: userInput }];
+                        }
+                        return prevErrors;
+                    });
+
+                    setTimeout(() => {
+                        setFeedback('idle');
+                        setUserInput('');
+                        inputRef.current?.focus();
+                    }, 500);
+                }
+            }, [userInput, currentSentence, feedback, incorrectAttempts, topic.isSpecial, topic.name, getCorrectAnswer, resetForNext]);
+
+            const handleSpeak = useCallback(() => {
+                if (!('speechSynthesis' in window) || !currentSentence) {
+                    return;
+                }
+
+                window.speechSynthesis.cancel();
+
+                if (topic.isSpecial) {
+                    const baseVerbUtterance = new SpeechSynthesisUtterance(currentSentence.vi);
+                    baseVerbUtterance.lang = 'en-US';
+                    const ingFormUtterance = new SpeechSynthesisUtterance(getCorrectAnswer());
+                    ingFormUtterance.lang = 'en-US';
+                    baseVerbUtterance.onend = () => {
+                        window.speechSynthesis.speak(ingFormUtterance);
+                    };
+                    window.speechSynthesis.speak(baseVerbUtterance);
+                } else {
+                    const textToSpeak = getCorrectAnswer();
+                    if (textToSpeak) {
+                        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                        utterance.lang = 'en-US';
+                        window.speechSynthesis.speak(utterance);
+                    }
+                }
+            }, [getCorrectAnswer, currentSentence, topic.isSpecial]);
+
+            useEffect(() => {
+                inputRef.current?.focus();
+                handleSpeak();
+                const secondSpeakTimeout = setTimeout(handleSpeak, 2500);
+
+                return () => {
+                    clearTimeout(secondSpeakTimeout);
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                    }
+                };
+            }, [currentIndex, handleSpeak]);
+
+            useEffect(() => {
+                const handleKeyPress = (e) => {
+                    if (e.key === 'Enter') {
+                        handleCheck();
+                    }
+                };
+                window.addEventListener('keydown', handleKeyPress);
+                return () => {
+                    window.removeEventListener('keydown', handleKeyPress);
+                };
+            }, [handleCheck]);
+
+            const inputClasses = {
+                idle: 'border-pink-500 focus:ring-pink-200',
+                correct: 'border-green-500 bg-green-50 focus:ring-green-200',
+                incorrect: 'border-red-500 bg-red-50 focus:ring-red-200 animate-shake'
+            };
+
+            if (!currentSentence) {
+                return null;
+            }
+
+            const getTopicInstruction = () => {
+                if (topic.name.includes("Mistake")) return "Tìm lỗi sai và viết lại câu đúng:";
+                if (topic.name.includes("Rewrite: Simple Past")) return "Viết lại câu sử dụng thì Quá khứ đơn:";
+                if (topic.name.includes("Write Full Sentences: Simple Past")) return "Viết một câu hoàn chỉnh sử dụng thì Quá khứ đơn:";
+                return "";
+            }
+
+            return (
+                <div className="p-6 bg-white rounded-3xl shadow-2xl max-w-3xl mx-auto text-center">
+                    <div className="flex justify-between items-center mb-4 flex-wrap gap-2">
+                        <button onClick={onBackToTopics} className="text-pink-600 font-semibold hover:text-pink-800 transition-colors duration-200 flex items-center gap-1 text-sm sm:text-base">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" /></svg>
+                            Đổi chủ đề
+                        </button>
+                        <div className="flex gap-x-4 gap-y-1 items-center text-base sm:text-lg flex-wrap justify-end">
+                            <div className="font-bold text-pink-600">Điểm: {score}</div>
+                            <div className="font-bold text-gray-500">Câu: {currentIndex + 1} / {topic.sentences.length}</div>
+                            {getWordCount() > 0 && <div className="font-bold text-gray-500">Từ: {getWordCount()}</div>}
+                        </div>
+                    </div>
+
+                    <div className="my-4 font-semibold text-pink-800 flex flex-col items-center justify-center gap-2 min-h-[120px]">
+                        {topic.isSpecial ? (
+                            <div className="flex flex-col items-center gap-1 text-[clamp(1.8em,6vw,2.5em)]">
+                                <span className="font-mono tracking-wider">{currentSentence.vi} → {revealedAnswer || '?'}</span>
+                                <span className="text-[clamp(1rem,3vw,1.2rem)] text-gray-500 italic font-medium">({currentSentence.meaning})</span>
+                            </div>
+                        ) : topic.isCorrectionTopic ? (
+                            <div className="text-[clamp(1.1em,4.5vw,1.5em)] text-center w-full">
+                                <p className="text-gray-500 text-[clamp(0.9rem,3vw,1.1rem)] mb-2">{getTopicInstruction()}</p>
+                                <p className="font-bold text-gray-700 bg-gray-100 border border-gray-200 px-3 py-2 rounded-lg inline-block">{currentSentence.emoji} <span>{currentSentence.vi}</span></p>
+                                {currentSentence.promptMeaning ? (
+                                    <p className="text-[clamp(1rem,3vw,1.2rem)] text-gray-500 italic font-medium mt-2">
+                                        ({currentSentence.promptMeaning}
+                                        {topic.name === "Rewrite: Simple Past" && currentSentence.meaning ? ` → ${currentSentence.meaning}` : ''})
+                                    </p>
+                                ) : currentSentence.meaning && topic.name.includes("Write Full Sentences") ? (
+                                    <p className="text-[clamp(1rem,3vw,1.2rem)] text-gray-500 italic font-medium mt-2">({currentSentence.meaning})</p>
+                                ) : null}
+                            </div>
+                        ) : (
+                            <div className="text-[clamp(1.1em,4.5vw,1.6em)] italic flex items-center justify-center gap-3 flex-wrap">
+                                {currentSentence.emoji} <span>{currentSentence.vi}</span>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="relative my-8">
+                        <input ref={inputRef} type="text" value={userInput} onChange={(e) => setUserInput(e.target.value)} disabled={feedback !== 'idle'} className={`w-full p-4 text-center text-[clamp(1.1em,4vw,1.6em)] rounded-xl border-4 box-border transition-all duration-300 outline-none focus:ring-4 ${inputClasses[feedback]}`} />
+                        {showHint && <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-gray-800 text-white py-3 px-5 rounded-lg text-lg font-semibold pointer-events-none">{getCorrectAnswer()}</div>}
+                    </div>
+
+                    {revealedMeaningText && <div className="my-4 text-lg text-green-700 font-semibold italic">{revealedMeaningText}</div>}
+
+                    <div className="flex flex-wrap justify-center gap-4">
+                        <button onClick={handleSpeak} disabled={feedback !== 'idle'} className="py-3 px-7 bg-pink-500 text-white font-bold rounded-xl shadow-md hover:bg-pink-600 transform hover:-translate-y-0.5 transition-all disabled:bg-gray-400 disabled:transform-none">Nghe</button>
+                        {incorrectAttempts >= 2 && (
+                            <button onMouseDown={() => setShowHint(true)} onMouseUp={() => setShowHint(false)} onMouseLeave={() => setShowHint(false)} onTouchStart={() => setShowHint(true)} onTouchEnd={() => setShowHint(false)} disabled={feedback !== 'idle'} className="py-3 px-7 bg-amber-500 text-white font-bold rounded-xl shadow-md hover:bg-amber-600 transform hover:-translate-y-0.5 transition-all disabled:bg-gray-400 disabled:transform-none">Gợi ý</button>
+                        )}
+                        <button onClick={handleCheck} disabled={feedback !== 'idle'} className="py-3 px-7 bg-green-500 text-white font-bold rounded-xl shadow-md hover:bg-green-600 transform hover:-translate-y-0.5 transition-all disabled:bg-gray-400 disabled:transform-none">Kiểm tra</button>
+                    </div>
+                </div>
+            );
+        };
+        
+        const TopicSelectionScreen = ({ topics, onSelectTopic, playerName }) => {
+            return (
+                <div className="text-center p-6 bg-white rounded-3xl shadow-2xl">
+                    <h1 className="text-[clamp(1.8em,5vw,2.5em)] font-bold text-pink-500 mb-2">
+                        Chào mừng, {playerName}!
+                    </h1>
+                    <p className="text-[clamp(1.2em,4vw,1.5em)] text-gray-600 font-semibold mb-8">
+                        Chọn một chủ đề
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {topics.map((topic, index) => (
+                            <button
+                                key={index}
+                                onClick={() => onSelectTopic(topic)}
+                                className={`w-full py-6 px-4 text-white font-bold text-xl rounded-xl shadow-lg transform hover:-translate-y-1 transition-all ${topic.color} ${topic.hoverColor} flex flex-col items-center justify-center`}
+                            >
+                                <span>{topic.name}</span>
+                                <span className="text-sm font-normal mt-1 opacity-90">{topic.sentences.length} câu</span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const StartScreen = ({ onStart }) => {
+            const [name, setName] = useState('');
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (name.trim()) {
+                    onStart(name.trim());
+                }
+            };
+
+            return (
+                <div className="text-center p-6 bg-white rounded-3xl shadow-2xl animate-fade-in">
+                    <h1 className="text-[clamp(1.8em,5vw,2.5em)] font-bold text-pink-500 mb-2">
+                        Luyện tập quá khứ đơn
+                    </h1>
+                    <p className="text-[clamp(1.2em,4vw,1.5em)] text-gray-600 font-semibold mb-8">
+                        Nghe & Viết câu
+                    </p>
+                    <form onSubmit={handleSubmit} className="flex flex-col items-center gap-6">
+                        <input
+                            type="text"
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Nhập tên của bạn"
+                            className="w-full max-w-sm p-4 text-center text-lg border-2 border-pink-300 rounded-xl focus:ring-4 focus:ring-pink-200 focus:border-pink-500 transition-all outline-none"
+                            required
+                        />
+                        <button
+                            type="submit"
+                            className="w-full max-w-sm py-4 px-8 bg-green-500 text-white font-bold text-xl rounded-xl shadow-lg hover:bg-green-600 transform hover:-translate-y-1 transition-all"
+                        >
+                            Bắt đầu
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [gameState, setGameState] = useState(GameState.Start);
+            const [playerName, setPlayerName] = useState('');
+            const [selectedTopic, setSelectedTopic] = useState(null);
+            const [errors, setErrors] = useState([]);
+            const [finalScore, setFinalScore] = useState(0);
+
+            const handleStart = useCallback((name) => {
+                setPlayerName(name);
+                setGameState(GameState.TopicSelection);
+            }, []);
+
+            const handleTopicSelect = useCallback((topic) => {
+                const shuffledTopic = { ...topic, sentences: [...topic.sentences].sort(() => Math.random() - 0.5) };
+                setSelectedTopic(shuffledTopic);
+                setErrors([]);
+                setFinalScore(0);
+                setGameState(GameState.Playing);
+            }, []);
+
+            const handleGameFinish = useCallback((score, finalErrors) => {
+                setFinalScore(score);
+                setErrors(finalErrors);
+                setGameState(GameState.Congrats);
+            }, []);
+
+            const handleReview = useCallback(() => {
+                setGameState(GameState.ReviewErrors);
+            }, []);
+
+            const handlePlayAgain = useCallback(() => {
+                setGameState(GameState.TopicSelection);
+            }, []);
+
+            const handleBackToTopics = useCallback(() => {
+                setGameState(GameState.TopicSelection);
+            }, []);
+
+            const renderScreen = () => {
+                switch (gameState) {
+                    case GameState.Start:
+                        return <StartScreen onStart={handleStart} />;
+                    case GameState.TopicSelection:
+                        return <TopicSelectionScreen topics={TOPICS} onSelectTopic={handleTopicSelect} playerName={playerName} />;
+                    case GameState.Playing:
+                        if (!selectedTopic) return <TopicSelectionScreen topics={TOPICS} onSelectTopic={handleTopicSelect} playerName={playerName} />;
+                        return <GameScreen topic={selectedTopic} onGameFinish={handleGameFinish} onBackToTopics={handleBackToTopics} />;
+                    case GameState.Congrats:
+                        return <CongratsScreen score={finalScore} total={selectedTopic?.sentences.length || 0} hasErrors={errors.length > 0} onReview={handleReview} onPlayAgain={handlePlayAgain} />;
+                    case GameState.ReviewErrors:
+                        return <ReviewErrorsScreen errors={errors} onBack={handleBackToTopics} />;
+                    default:
+                        return <StartScreen onStart={handleStart} />;
+                }
+            };
+
+            return (
+                <div
+                    className="min-h-screen w-full flex items-center justify-center p-4"
+                    onContextMenu={(e) => e.preventDefault()}
+                    onCopy={(e) => e.preventDefault()}
+                    onCut={(e) => e.preventDefault()}
+                    onPaste={(e) => e.preventDefault()}
+                >
+                    <main className="w-full max-w-4xl mx-auto">
+                        {renderScreen()}
+                    </main>
+                </div>
+            );
+        };
+
+        const rootElement = document.getElementById('root');
+        const root = ReactDOM.createRoot(rootElement);
+        root.render(<App />);
+
+    </script>
+</body>
+</html>
