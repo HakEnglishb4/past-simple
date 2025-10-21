@@ -48,6 +48,8 @@
             Congrats: 3,
             ReviewErrors: 4,
         };
+        
+        const normalizeQuotes = (str) => str.replace(/[’‘`]/g, "'");
 
         const simplePastSentences = [
             { vi: 'go', en: 'went', meaning: 'đi' },
@@ -547,7 +549,7 @@
                 if (!userInput.trim() || feedback !== 'idle' || !currentSentence) return;
 
                 const correctAnswers = Array.isArray(currentSentence.en) ? currentSentence.en : [currentSentence.en];
-                const isAnswerCorrect = correctAnswers.some(ans => ans.trim().toLowerCase() === userInput.trim().toLowerCase());
+                const isAnswerCorrect = correctAnswers.some(ans => normalizeQuotes(ans.trim().toLowerCase()) === normalizeQuotes(userInput.trim().toLowerCase()));
 
                 if (isAnswerCorrect) {
                     if (incorrectAttempts < 2) {
